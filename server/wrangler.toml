@@ -1,0 +1,13 @@
+name = "seraph-friends"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+
+# After `npx wrangler d1 create seraph-friends`, paste the database_id it prints here.
+[[d1_databases]]
+binding = "DB"
+database_name = "seraph-friends"
+database_id = "de75f6c3-d6c0-4ca7-8765-81d74d0abce6"
+
+# Daily clean-up of old messages, reports and counters.
+[triggers]
+crons = ["0 3 * * *"]

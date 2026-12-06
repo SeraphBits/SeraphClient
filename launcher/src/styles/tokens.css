@@ -1,0 +1,106 @@
+/* Design tokens. Two themes only: dark (default) and light. Every color, blur and timing comes from here. */
+:root {
+  color-scheme: dark;
+  --font: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Segoe UI Black", "Inter", "Segoe UI", system-ui, sans-serif;
+
+  --bg: #07060d;
+  --bg-elev: #14111f;
+
+  /* Glass surfaces */
+  --glass: rgba(24, 19, 42, 0.55);
+  --glass-strong: rgba(14, 11, 26, 0.80);
+  --glass-hover: rgba(255, 255, 255, 0.07);
+  --inset: rgba(0, 0, 0, 0.35);
+  --blur: blur(18px) saturate(140%);
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --shine: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 20px 56px rgba(0, 0, 0, 0.55);
+
+  --text: #f4f1ff;
+  --text-muted: #b3acd0;
+  --text-faint: #7b7599;
+  --danger: #ff7a8a;
+  --warn: #ffd479;
+  --warn-soft: rgba(255, 212, 121, 0.14);
+
+  /* Violet accent */
+  --accent: #a78bfa;
+  --accent-hover: #bda6ff;
+  --accent-deep: #7c5ce6;
+  --accent-soft: rgba(167, 139, 250, 0.16);
+  --accent-border: rgba(167, 139, 250, 0.32);
+  --accent-glow: rgba(167, 139, 250, 0.35);
+  --accent-text: #cdbfff;
+  --on-accent: #0b0620;
+  --accent-gradient: linear-gradient(135deg, #f1ecff 0%, #b79cff 45%, #7c5ce6 100%);
+  --primary-top: #c4b0ff;
+  --primary-mid: #a78bfa;
+  --primary-bottom: #8266ea;
+
+  /* Background glow orbs */
+  --orb-1: rgba(124, 92, 230, 0.30);
+  --orb-2: rgba(80, 110, 255, 0.16);
+  --orb-3: rgba(190, 120, 255, 0.14);
+
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23b3acd0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 16px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --fast: 120ms;
+  --base: 220ms;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f6f4fc;
+  --bg-elev: #ffffff;
+
+  --glass: rgba(255, 255, 255, 0.66);
+  --glass-strong: rgba(255, 255, 255, 0.88);
+  --glass-hover: rgba(90, 60, 200, 0.07);
+  --inset: rgba(40, 25, 90, 0.06);
+  --border: rgba(40, 25, 90, 0.10);
+  --border-strong: rgba(40, 25, 90, 0.20);
+  --shine: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --shadow: 0 10px 30px rgba(60, 40, 140, 0.10);
+  --shadow-lg: 0 20px 56px rgba(60, 40, 140, 0.22);
+
+  --text: #1b1633;
+  --text-muted: #5d5780;
+  --text-faint: #8d88a8;
+  --danger: #d6334a;
+  --warn: #a86a00;
+  --warn-soft: rgba(230, 150, 20, 0.16);
+
+  --accent: #6d4aed;
+  --accent-hover: #8466f5;
+  --accent-deep: #5a39d6;
+  --accent-soft: rgba(109, 74, 237, 0.11);
+  --accent-border: rgba(109, 74, 237, 0.30);
+  --accent-glow: rgba(109, 74, 237, 0.26);
+  --accent-text: #5a39d6;
+  --on-accent: #ffffff;
+  --accent-gradient: linear-gradient(135deg, #8d6cff 0%, #6d4aed 50%, #4a2cc4 100%);
+  --primary-top: #8466f5;
+  --primary-mid: #6d4aed;
+  --primary-bottom: #5a39d6;
+
+  --orb-1: rgba(167, 139, 250, 0.34);
+  --orb-2: rgba(125, 180, 255, 0.28);
+  --orb-3: rgba(240, 160, 255, 0.24);
+
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235d5780' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}

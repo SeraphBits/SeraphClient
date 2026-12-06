@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "versions": [
+    {
+      "id": "26.3",
+      "javaMajor": 25,
+      "loader": "fabric"
+    },
+    {
+      "id": "26.2",
+      "javaMajor": 25,
+      "loader": "fabric"
+    },
+    {
+      "id": "26.1.2",
+      "javaMajor": 25,
+      "loader": "fabric"
+    },
+    {
+      "id": "26.1.1",
+      "javaMajor": 25,
+      "loader": "fabric"
+    },
+    {
+      "id": "26.1",
+      "javaMajor": 25,
+      "loader": "fabric"
+    },
+    {
+      "id": "1.21.11",
+      "javaMajor": 21,
+      "loader": "fabric"
+    },
+    {
+      "id": "1.21.10",
+      "javaMajor": 21,
+      "loader": "fabric"
+    },
+    {
+      "id": "1.21.8",
+      "javaMajor": 21,
+      "loader": "fabric"
+    },
+    {
+      "id": "1.21.5",
+      "javaMajor": 21,
+      "loader": "fabric"
+    },
+    {
+      "id": "1.21.4",
+      "javaMajor": 21,
+      "loader": "fabric"
+    },
+    {
+      "id": "1.21.1",
+      "javaMajor": 21,
+      "loader": "fabric"
+    },
+    {
+      "id": "1.20.6",
+      "javaMajor": 21,
+      "loader": "fabric"
+    },
+    {
+      "id": "1.20.4",
+      "javaMajor": 17,
+      "loader": "fabric"
+    },
+    {
+      "id": "1.20.1",
+      "javaMajor": 17,
+      "loader": "fabric"
+    }
+  ]
+}
