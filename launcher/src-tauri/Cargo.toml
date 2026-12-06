@@ -1,6 +1,6 @@
 [package]
 name = "seraph-launcher"
-version = "0.1.1"
+version = "0.1.2"
 description = "Seraph Client launcher"
 edition = "2021"
 
