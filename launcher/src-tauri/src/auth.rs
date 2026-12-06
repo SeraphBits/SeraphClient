@@ -547,6 +547,17 @@ pub async fn refresh_active_account(app: AppHandle) -> Result<AccountList, Strin
 
 // ---------- Helpers for other modules ----------
 
+/// The signed-in account that Play uses (None when nobody is signed in).
+pub(crate) fn active_account(app: &AppHandle) -> Option<Account> {
+    let store = load_store(app);
+    let id = store
+        .active_id
+        .clone()
+        .filter(|id| store.accounts.iter().any(|a| &a.id == id))
+        .or_else(|| store.accounts.first().map(|a| a.id.clone()))?;
+    store.accounts.into_iter().find(|a| a.id == id)
+}
+
 /// How many accounts are signed in (used by achievements).
 pub(crate) fn account_count(app: &AppHandle) -> usize {
     load_store(app).accounts.len()

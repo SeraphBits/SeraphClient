@@ -1,5 +1,12 @@
 [
   {
+    "id": "update-0-2-0",
+    "tag": "Update",
+    "title": "Seraph 0.2.0: Play is here",
+    "body": "You can now launch Minecraft from Seraph. Pick an instance on Home and press Play: Java, game files and Fabric are downloaded on the first launch, then it starts in seconds. The launcher can minimize or close when the game starts, and your playtime is tracked.",
+    "date": "2026-12-06"
+  },
+  {
     "id": "update-0-1-3",
     "tag": "Update",
     "title": "Seraph 0.1.3: a better Play screen",

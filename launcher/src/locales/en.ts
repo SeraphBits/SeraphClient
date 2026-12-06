@@ -27,6 +27,9 @@ export const en = {
   "common.default": "Default",
 
   "home.play": "Play",
+  "home.playing": "Playing",
+  "home.launching": "Launching…",
+  "home.stop": "Stop",
   "home.noticeLaunchSoon": "Game launching arrives in the next update.",
   "home.noticeSignIn": "Sign in with your Microsoft account first. Use the account menu in the top right.",
   "home.recent": "Recent instances",

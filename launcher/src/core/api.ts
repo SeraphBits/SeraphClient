@@ -60,6 +60,8 @@ export interface FriendPrivacy { showActivity: boolean; appearOffline: boolean }
 export interface FriendAccount extends FriendPrivacy { id: string; username: string; key: string | null; hasEmail: boolean; emailAvailable: boolean }
 export interface Screenshot { instanceId: string; instanceName: string; filename: string; path: string; modified: number }
 export interface GameLog { exists: boolean; text: string; modified: number }
+export interface GameProgress { instanceId: string; stage: string; percent: number; message: string }
+export interface GameStateEvent { instanceId: string; state: "running" | "exited"; exitCode: number | null; crashed: boolean; seconds: number; detail: string }
 export interface Account { id: string; username: string; skinUrl: string | null }
 export interface AccountList { accounts: Account[]; activeId: string | null }
 export interface AppInfo { name: string; version: string; dataDir: string }
@@ -107,6 +109,9 @@ export const api = {
   importMrpack: (path: string) => invoke<Instance>("import_mrpack", { path }),
   checkModUpdates: (instanceId: string) => invoke<ModUpdate[]>("check_mod_updates", { instanceId }),
   updateMod: (instanceId: string, projectId: string) => invoke<InstalledMod[]>("update_mod", { instanceId, projectId }),
+  launchInstance: (instanceId: string) => invoke<void>("launch_instance", { instanceId }),
+  runningInstances: () => invoke<string[]>("running_instances"),
+  stopInstance: (instanceId: string) => invoke<void>("stop_instance", { instanceId }),
   readGameLog: (instanceId: string) => invoke<GameLog>("read_game_log", { instanceId }),
   openGameLogsFolder: (instanceId: string) => invoke<void>("open_game_logs_folder", { instanceId }),
   clearGameLogs: (instanceId: string) => invoke<number>("clear_game_logs", { instanceId }),

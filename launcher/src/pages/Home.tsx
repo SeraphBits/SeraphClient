@@ -6,6 +6,7 @@ import { Tagline } from "../components/Tagline";
 import { InstanceIcon } from "../components/InstanceIcon";
 import { useAccounts } from "../core/accounts";
 import { useNav } from "../core/nav";
+import { useGame } from "../core/game";
 import { useT } from "../core/i18n";
 import { BRAND } from "../core/brand";
 import { Logo } from "../components/Logo";
@@ -17,6 +18,7 @@ export function Home() {
   const { go } = useNav();
   const t = useT();
   const { active } = useAccounts();
+  const game = useGame();
   const [notice, setNotice] = useState("");
   const [instances, setInstances] = useState<Instance[]>([]);
   const [loadedInstances, setLoadedInstances] = useState(false);
@@ -41,6 +43,15 @@ export function Home() {
     try { localStorage.setItem(PLAY_KEY, id); } catch { /* the choice is just not remembered */ }
   };
 
+  const isRunning = selected ? game.running.includes(selected.id) : false;
+  const preparing = selected ? game.progress[selected.id] : undefined;
+  const play = () => {
+    if (!selected) return;
+    if (!active) { setNotice(t("home.noticeSignIn")); return; }
+    setNotice("");
+    void game.launch(selected.id);
+  };
+
   return (
     <>
       <section className="hero">
@@ -50,9 +61,10 @@ export function Home() {
           <div className="play-row">
             {selected ? (
               <>
-                <button className="btn primary play" onClick={() => setNotice(active ? t("home.noticeLaunchSoon") : t("home.noticeSignIn"))}>
-                  <Play size={22} fill="currentColor" /> {t("home.play")}
+                <button className="btn primary play" onClick={play} disabled={isRunning || !!preparing}>
+                  <Play size={22} fill="currentColor" /> {isRunning ? t("home.playing") : preparing ? t("home.launching") : t("home.play")}
                 </button>
+                {isRunning && <button className="btn" onClick={() => void game.stop(selected.id)}>{t("home.stop")}</button>}
                 <div className="instance-select">
                   <InstanceIcon instance={selected} size={30} />
                   <select className="select" value={selected.id} onChange={(e) => pick(e.target.value)} aria-label={t("home.instanceToLaunch")}>
@@ -68,6 +80,19 @@ export function Home() {
               )
             )}
           </div>
+          {preparing && (
+            <div className="launch-progress" role="status">
+              <div className="launch-text">{preparing.message}</div>
+              <div className="launch-bar"><div className="launch-fill" style={{ width: `${preparing.percent}%` }} /></div>
+            </div>
+          )}
+          {game.message && (
+            <div className="launch-error" role="alert">
+              <p className="error">{game.message.text}</p>
+              {game.message.detail && <pre className="log-box">{game.message.detail}</pre>}
+              <button className="btn small" onClick={game.dismiss}>{t("common.close")}</button>
+            </div>
+          )}
           {notice && <p className="muted notice">{notice}</p>}
         </div>
         <Logo height={150} className="hero-art" />

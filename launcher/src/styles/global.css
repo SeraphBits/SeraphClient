@@ -123,6 +123,12 @@ h2.section { font-size: 15px; font-weight: 600; margin: 0 0 var(--space-4); }
 @keyframes fade-swap { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .play-row { display: flex; align-items: center; gap: var(--space-3); }
 .btn.play { height: 60px; min-width: 188px; font-size: 20px; border-radius: var(--radius-lg); }
+.launch-progress { margin-top: var(--space-4); max-width: 520px; }
+.launch-text { font-size: 13px; color: var(--text-muted); margin-bottom: 6px; }
+.launch-bar { height: 6px; border-radius: 999px; background: var(--inset); overflow: hidden; }
+.launch-fill { height: 100%; border-radius: 999px; background: var(--accent-gradient); transition: width 200ms var(--ease); }
+.launch-error { margin-top: var(--space-4); max-width: 640px; }
+.launch-error .log-box { max-height: 160px; overflow: auto; font-size: 11px; margin: var(--space-2) 0; white-space: pre-wrap; }
 .instance-select { position: relative; }
 .instance-select .inst-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); pointer-events: none; }
 .instance-select .select { height: 60px; min-width: 230px; max-width: 340px; padding-left: 58px; font-size: 17px; border-radius: var(--radius-lg); }

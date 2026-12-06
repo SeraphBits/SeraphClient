@@ -10,6 +10,7 @@ import { AccountsProvider } from "./core/accounts";
 import { NavProvider } from "./core/nav";
 import { I18nProvider } from "./core/i18n";
 import { AchievementsProvider } from "./core/achievements";
+import { GameProvider } from "./core/game";
 import { ModUpdatesProvider } from "./core/modUpdates";
 import { UpdaterProvider } from "./core/updater";
 import { FriendsProvider } from "./core/friends";
@@ -25,15 +26,17 @@ ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
       <I18nProvider>
         <AccountsProvider>
           <AchievementsProvider>
-            <ModUpdatesProvider>
-              <UpdaterProvider>
-                <FriendsProvider>
-                  <NavProvider>
-                    <App />
-                  </NavProvider>
-                </FriendsProvider>
-              </UpdaterProvider>
-            </ModUpdatesProvider>
+            <GameProvider>
+              <ModUpdatesProvider>
+                <UpdaterProvider>
+                  <FriendsProvider>
+                    <NavProvider>
+                      <App />
+                    </NavProvider>
+                  </FriendsProvider>
+                </UpdaterProvider>
+              </ModUpdatesProvider>
+            </GameProvider>
           </AchievementsProvider>
         </AccountsProvider>
       </I18nProvider>

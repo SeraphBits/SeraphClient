@@ -6,6 +6,7 @@ mod friends;
 mod game_logs;
 mod instance_tools;
 mod instances;
+mod launch;
 mod local_files;
 mod log;
 mod modrinth;
@@ -73,6 +74,9 @@ pub fn run() {
             system::open_instances_folder,
             system::get_storage_info,
             system::clear_cache,
+            launch::launch_instance,
+            launch::running_instances,
+            launch::stop_instance,
             game_logs::read_game_log,
             game_logs::open_game_logs_folder,
             game_logs::clear_game_logs,
