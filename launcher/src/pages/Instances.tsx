@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Copy, Pencil, Plus, Settings as SettingsIcon, Share2, Trash2 } from "lucide-react";
+import { Copy, Pencil, Plus, Settings as SettingsIcon, Share2, Trash2, X } from "lucide-react";
 import { save as saveFile } from "@tauri-apps/plugin-dialog";
 import { api, errorMessage, type Instance, type SupportedVersion } from "../core/api";
 import { useNav } from "../core/nav";
@@ -19,6 +19,7 @@ export function Instances() {
   const [name, setName] = useState("");
   const [version, setVersion] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
   const [confirming, setConfirming] = useState<string | null>(null);
   const [selected, setSelected] = useState<Instance | null>(null);
   const [editingIcon, setEditingIcon] = useState<Instance | null>(null);
@@ -47,13 +48,24 @@ export function Instances() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, params.instanceId]);
 
+  const openCreate = () => { setName(""); setVersion((v) => v || versions[0]?.id || ""); setError(null); setCreating(true); };
+  const closeCreate = () => { setCreating(false); setError(null); };
+
   const create = async () => {
+    if (!name.trim()) return;
     try {
       await api.createInstance(name, version);
-      setName(""); setError(null);
+      setName(""); setError(null); setCreating(false);
       await refresh();
     } catch (e) { setError(errorMessage(e)); }
   };
+
+  useEffect(() => {
+    if (!creating) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") closeCreate(); };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [creating]);
 
   const remove = async (id: string) => {
     if (confirming !== id) { setConfirming(id); return; }
@@ -85,14 +97,9 @@ export function Instances() {
     <>
       <h1 className="page-title">{t("nav.instances")}</h1>
       <div className="create-row">
-        <input className="field" placeholder={t("instances.namePlaceholder")} value={name} maxLength={32}
-               onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && create()} />
-        <select className="select" value={version} onChange={(e) => setVersion(e.target.value)} aria-label={t("common.minecraftVersion")}>
-          {versions.map((v) => <option key={v.id} value={v.id}>{v.id}</option>)}
-        </select>
-        <button className="btn primary" onClick={create} disabled={!name.trim()}><Plus size={16} /> {t("common.create")}</button>
+        <button className="btn primary" onClick={openCreate}><Plus size={16} /> {t("common.create")}</button>
       </div>
-      {error && <p className="error">{error}</p>}
+      {error && !creating && <p className="error">{error}</p>}
       {note && <p className="muted">{note}</p>}
       {loaded && instances.length === 0 ? (
         <p className="muted">{t("instances.empty")}</p>
@@ -120,6 +127,32 @@ export function Instances() {
               </div>
             </div>
           ))}
+        </div>
+      )}
+      {creating && (
+        <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) closeCreate(); }}>
+          <div className="modal" role="dialog" aria-modal="true" aria-label={t("instances.createTitle")}>
+            <div className="modal-head">
+              <h2 className="section" style={{ margin: 0 }}>{t("instances.createTitle")}</h2>
+              <button className="icon-btn" onClick={closeCreate} aria-label={t("common.cancel")}><X size={16} /></button>
+            </div>
+            <div className="create-form">
+              <label className="form-label">{t("instances.nameLabel")}
+                <input className="field" autoFocus placeholder={t("instances.namePlaceholder")} value={name} maxLength={32}
+                       onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && create()} />
+              </label>
+              <label className="form-label">{t("common.minecraftVersion")}
+                <select className="select" value={version} onChange={(e) => setVersion(e.target.value)}>
+                  {versions.map((v) => <option key={v.id} value={v.id}>{v.id}</option>)}
+                </select>
+              </label>
+            </div>
+            {error && <p className="error">{error}</p>}
+            <div className="create-actions">
+              <button className="btn" onClick={closeCreate}>{t("common.cancel")}</button>
+              <button className="btn primary" onClick={create} disabled={!name.trim()}><Plus size={16} /> {t("common.create")}</button>
+            </div>
+          </div>
         </div>
       )}
       {editingIcon && (

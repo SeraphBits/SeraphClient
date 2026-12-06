@@ -1,9 +1,16 @@
 [
   {
-    "id": "dev-preview",
-    "tag": "Preview",
-    "title": "Seraph Client is in development",
-    "body": "The launcher shell, instances and themes are in place. Microsoft sign-in and game launching come next.",
-    "date": "2026-11-21"
+    "id": "update-0-1-3",
+    "tag": "Update",
+    "title": "Seraph 0.1.3: a better Play screen",
+    "body": "Home now lets you pick the instance you want to launch, and it remembers your choice. Mod highlights follow that instance's Minecraft version. Creating an instance is a simple pop-up, and achievement pop-ups now disappear after five seconds.",
+    "date": "2026-12-06"
+  },
+  {
+    "id": "launch-0-1-0",
+    "tag": "Release",
+    "title": "Welcome to Seraph Client",
+    "body": "Microsoft sign-in, instances, Modrinth mods, screenshots, achievements and automatic updates are live. Game launching comes next.",
+    "date": "2026-12-05"
   }
 ]

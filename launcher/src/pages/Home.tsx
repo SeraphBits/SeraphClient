@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Download, Play, Plus } from "lucide-react";
-import { api, errorMessage, type Instance, type ModHit, type SupportedVersion } from "../core/api";
+import { api, errorMessage, type Instance, type ModHit } from "../core/api";
 import { NewsFeed, PlaytimeCard, ServersCard } from "../components/HomeCards";
 import { Tagline } from "../components/Tagline";
 import { InstanceIcon } from "../components/InstanceIcon";
@@ -9,22 +9,22 @@ import { useNav } from "../core/nav";
 import { useT } from "../core/i18n";
 import { BRAND } from "../core/brand";
 import { Logo } from "../components/Logo";
-import grass from "../assets/grass.png";
 
 const compact = new Intl.NumberFormat("en", { notation: "compact" });
+const PLAY_KEY = "seraph-play-instance";
 
 export function Home() {
   const { go } = useNav();
   const t = useT();
   const { active } = useAccounts();
-  const [versions, setVersions] = useState<SupportedVersion[]>([]);
-  const [version, setVersion] = useState("");
   const [notice, setNotice] = useState("");
   const [instances, setInstances] = useState<Instance[]>([]);
   const [loadedInstances, setLoadedInstances] = useState(false);
+  const [pickedId, setPickedId] = useState<string>(() => {
+    try { return localStorage.getItem(PLAY_KEY) ?? ""; } catch { return ""; }
+  });
 
   useEffect(() => {
-    api.listVersions().then((v) => { setVersions(v); setVersion(v[0]?.id ?? ""); }).catch(() => {});
     api.listInstances().then((l) => { setInstances(l.instances); setLoadedInstances(true); }).catch(() => setLoadedInstances(true));
   }, []);
 
@@ -33,6 +33,14 @@ export function Home() {
     [instances],
   );
 
+  // The instance Play launches (and the one mods are installed into): the one you picked,
+  // otherwise the one you used last. The choice is remembered when you leave Home.
+  const selected = instances.find((i) => i.id === pickedId) ?? recent[0] ?? null;
+  const pick = (id: string) => {
+    setPickedId(id);
+    try { localStorage.setItem(PLAY_KEY, id); } catch { /* the choice is just not remembered */ }
+  };
+
   return (
     <>
       <section className="hero">
@@ -40,15 +48,25 @@ export function Home() {
           <h1 className="wordmark">{BRAND.wordmark[0]} <span className="accent">{BRAND.wordmark[1]}</span></h1>
           <Tagline />
           <div className="play-row">
-            <button className="btn primary play" onClick={() => setNotice(active ? t("home.noticeLaunchSoon") : t("home.noticeSignIn"))}>
-              <Play size={22} fill="currentColor" /> {t("home.play")}
-            </button>
-            <div className="version-select">
-              <img src={grass} alt="" />
-              <select className="select" value={version} onChange={(e) => setVersion(e.target.value)} aria-label={t("common.minecraftVersion")}>
-                {versions.map((v) => <option key={v.id} value={v.id}>{v.id}</option>)}
-              </select>
-            </div>
+            {selected ? (
+              <>
+                <button className="btn primary play" onClick={() => setNotice(active ? t("home.noticeLaunchSoon") : t("home.noticeSignIn"))}>
+                  <Play size={22} fill="currentColor" /> {t("home.play")}
+                </button>
+                <div className="instance-select">
+                  <InstanceIcon instance={selected} size={30} />
+                  <select className="select" value={selected.id} onChange={(e) => pick(e.target.value)} aria-label={t("home.instanceToLaunch")}>
+                    {instances.map((i) => <option key={i.id} value={i.id}>{i.name} · {i.version}</option>)}
+                  </select>
+                </div>
+              </>
+            ) : (
+              loadedInstances && (
+                <button className="btn primary play" onClick={() => go("instances")}>
+                  <Plus size={22} /> {t("home.createInstance")}
+                </button>
+              )
+            )}
           </div>
           {notice && <p className="muted notice">{notice}</p>}
         </div>
@@ -77,7 +95,7 @@ export function Home() {
         )}
       </section>
 
-      <ModHighlights version={version} instances={instances} onGoInstances={() => go("instances")} />
+      <ModHighlights instance={selected} onGoInstances={() => go("instances")} />
 
       <ServersCard />
       <PlaytimeCard />
@@ -87,7 +105,7 @@ export function Home() {
 }
 
 const POOL_SIZE = 40;      // how many popular mods to choose from
-const SHOWN = 6;           // how many are shown at once
+const SHOWN = 8;           // how many are shown at once (two full rows of four)
 const ROTATE_MS = 30_000;  // a new set every 30 seconds
 
 // Kept between visits so coming back to Home does not refetch.
@@ -108,12 +126,14 @@ function pickSet(pool: ModHit[], avoid: Set<string>): ModHit[] {
   return shuffle(fresh.length >= SHOWN ? fresh : pool).slice(0, SHOWN);
 }
 
-function ModHighlights({ version, instances, onGoInstances }: { version: string; instances: Instance[]; onGoInstances: () => void }) {
+function ModHighlights({ instance, onGoInstances }: { instance: Instance | null; onGoInstances: () => void }) {
   const t = useT();
+  // Mods are chosen for, and installed into, the instance that Play launches, so the versions always match.
+  const version = instance?.version ?? "";
+  const target = instance?.id ?? "";
   const [pool, setPool] = useState<ModHit[]>([]);
   const [shown, setShown] = useState<ModHit[]>([]);
   const [round, setRound] = useState(0);
-  const [target, setTarget] = useState("");
   const [installedIds, setInstalledIds] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -122,6 +142,7 @@ function ModHighlights({ version, instances, onGoInstances }: { version: string;
 
   // Load the pool of popular mods (cached between visits).
   useEffect(() => {
+    setPool([]); setShown([]);
     if (!version) return;
     if (poolCache && poolCache.version === version) { setPool(poolCache.mods); return; }
     api.topMods(version, POOL_SIZE)
@@ -147,13 +168,6 @@ function ModHighlights({ version, instances, onGoInstances }: { version: string;
     return () => clearInterval(timer);
   }, [pool]);
 
-  // Default target: the most recently used instance.
-  useEffect(() => {
-    if (!target && instances.length > 0) {
-      setTarget([...instances].sort((a, b) => b.lastUsed - a.lastUsed)[0].id);
-    }
-  }, [instances, target]);
-
   const loadInstalled = useCallback(async (id: string) => {
     try { setInstalledIds(new Set((await api.listInstalledMods(id)).map((m) => m.projectId))); }
     catch { setInstalledIds(new Set()); }
@@ -177,13 +191,8 @@ function ModHighlights({ version, instances, onGoInstances }: { version: string;
     <section className="home-section">
       <div className="section-head">
         <h2 className="section" style={{ margin: 0 }}>{t("home.modHighlights")}</h2>
-        {instances.length > 0 ? (
-          <label className="install-to muted">
-            {t("home.installTo")}
-            <select className="select small-select" value={target} onChange={(e) => setTarget(e.target.value)} aria-label={t("home.installTo")}>
-              {instances.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}
-            </select>
-          </label>
+        {instance ? (
+          <span className="install-to muted">{t("home.modsFor", { name: instance.name, version: instance.version })}</span>
         ) : (
           <button className="btn small" onClick={onGoInstances}>{t("home.createToInstall")}</button>
         )}
